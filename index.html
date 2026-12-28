@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg: #f5f3f7;
-      --surface: rgba(255, 255, 255, 0.9);
+      --surface: rgba(255, 255, 255, 0.92);
       --sidebar: #111118;
       --sidebar-hover: rgba(255, 255, 255, 0.08);
       --accent: #e11d48;
@@ -36,7 +36,7 @@
       overflow-x: hidden;
     }
 
-    /* ==================== LICENSE ACTIVATION LOCK SCREEN ==================== */
+    /* ==================== LICENSE GATE ==================== */
     .license-gate {
       position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at top, #2a0a18 0%, #0d0d14 70%);
@@ -70,10 +70,7 @@
       font-family: monospace; margin: 16px 0 10px;
     }
     .license-input:focus { border-color: #fb7185; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28); }
-    .license-err {
-      min-height: 20px; font-size: 12.5px; font-weight: 600;
-      color: #fda4af; margin-bottom: 12px;
-    }
+    .license-err { min-height: 20px; font-size: 12.5px; font-weight: 600; color: #fda4af; margin-bottom: 12px; }
 
     /* ==================== LIVE BLINKING ANIMATIONS ==================== */
     @keyframes liveTokenBlink {
@@ -105,10 +102,7 @@
       display: flex; flex-direction: column; padding: 22px 16px;
       position: fixed; inset: 0 auto 0 0; z-index: 100; transition: transform 0.25s ease;
     }
-    .brand {
-      display: flex; align-items: center; gap: 12px; padding: 4px 8px 18px;
-      border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 18px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 18px; }
     .brand-icon {
       width: 42px; height: 42px; border-radius: 13px;
       background: linear-gradient(135deg, #e11d48, #f43f5e);
@@ -158,6 +152,7 @@
       padding: 10px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
       border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease; font-family: inherit;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
     .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28); }
     .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
     .btn-dark { background: #111827; color: #fff; }
@@ -228,10 +223,10 @@
     label { font-size: 12.5px; font-weight: 600; color: #374151; }
 
     .srv-pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .srv-option { border: 1.5px solid var(--border); border-radius: 13px; padding: 11px 12px; background: #fff; cursor: pointer; transition: all 0.15s; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+    .srv-option { border: 1.5px solid var(--border); border-radius: 13px; padding: 11px 12px; background: #fff; cursor: pointer; transition: all 0.15s; text-align: left; display: flex; flex-direction: column; gap: 3px; font-family: inherit; }
     .srv-option.selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.14); }
     .srv-name { font-size: 13.5px; font-weight: 700; color: var(--text); }
-    .srv-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .srv-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; width: 100%; }
 
     .view { display: none; }
     .view.active { display: block; }
@@ -239,6 +234,11 @@
     .qr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .qr-card { text-align: center; padding: 28px 22px; }
     .qr-img { width: 220px; height: 220px; margin: 16px auto; border-radius: 16px; border: 8px solid #fff; box-shadow: 0 10px 25px rgba(17,24,39,0.12); display: block; background: #fff; }
+
+    .warn-box {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      padding: 12px 14px; border-radius: 12px; font-size: 12.5px; margin-bottom: 16px; line-height: 1.45;
+    }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200; }
     .modal-backdrop.open { display: flex; }
@@ -291,7 +291,7 @@
     <div class="license-box">
       <div class="license-icon">🔐</div>
       <h2 style="font-size:22px; font-weight:900;">App Activation Required</h2>
-      <p id="licenseSubtitle" style="font-size:13px; color:#cbd5e1; margin-top:6px; line-height:1.5;">
+      <p style="font-size:13px; color:#cbd5e1; margin-top:6px; line-height:1.5;">
         Salon Manager Pro ko unlock karne ke liye apni License Key enter karein.
       </p>
       <form onsubmit="submitLicenseKey(event)">
@@ -299,6 +299,9 @@
         <div id="licenseErrMsg" class="license-err"></div>
         <button type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">
           🔓 Activate Software
+        </button>
+        <button id="licenseCancelBtn" type="button" class="btn btn-outline btn-sm" style="width:100%; margin-top:10px; display:none; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2);" onclick="closeLicenseGateIfValid()">
+          Cancel & Return to App
         </button>
       </form>
       <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1);">
@@ -425,7 +428,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
               <h3 style="font-size:16px; font-weight:800;">🎟️ Waiting Token Queue</h3>
-              <button class="btn btn-outline btn-sm" onclick="resetDailyTokens()">🔄 New Day Reset</button>
+              <button class="btn btn-outline btn-sm" onclick="resetDailyTokens()">🔄 Clear Today Queue</button>
             </div>
             <div id="waitingQueueContainer"></div>
           </div>
@@ -472,6 +475,7 @@
 
       <!-- VIEW 4: QR STANDEE -->
       <section id="view-qrcodes" class="view">
+        <div id="qrHostingWarn" class="warn-box no-print" style="display:none;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;" class="no-print">
           <p style="font-size:13.5px; color:var(--muted);">Reception desk ya mirror ke paas yeh QR laga dein.</p>
           <div style="display:flex; gap:10px;">
@@ -534,7 +538,7 @@
               <input id="newSrvName" class="input" placeholder="Service name" />
               <input id="newSrvPrice" type="number" class="input" placeholder="₹ Price" />
               <input id="newSrvMins" type="number" class="input" placeholder="Mins" />
-              <button class="btn btn-primary" onclick="addServiceItem()">+ Add</button>
+              <button type="button" class="btn btn-primary" onclick="addServiceItem()">+ Add</button>
             </div>
             <div id="servicesManageList"></div>
           </div>
@@ -558,7 +562,7 @@
           </div>
           <div class="form-group">
             <label>Mobile Number *</label>
-            <input id="wkPhone" class="input" required pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" />
+            <input id="wkPhone" class="input" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
           </div>
           <div class="form-group full">
             <label>Preferred Chair / Stylist</label>
@@ -571,7 +575,7 @@
           <span style="font-size:13px; color:var(--muted);">Estimated Total & Time</span>
           <strong id="wkSummaryTotal" style="font-size:16px; color:var(--accent);">₹0 • 0 mins</strong>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">🎟️ Generate Live Token</button>
+        <button id="wkSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">🎟️ Generate Live Token</button>
       </form>
     </div>
   </div>
@@ -602,15 +606,22 @@
   // =========================================================================
   // 1. APNA APPS SCRIPT URL & KEYGEN SETTINGS YAHAN SET KAREIN
   // =========================================================================
-  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwamTywbcRh_rJQF-jqVEJzoHRs0lDW9UU6nGXfe_WVBojc-rL2GfN51Qg1b481mo1rZA/exec";
-  const LICENSE_SECRET = "SALONPRO#2026";     // keygen.html mein bhi EXACT yahi hona chahiye
-  const DEVELOPER_WHATSAPP = "918368853827";  // Apna 12-digit WhatsApp number (91 ke saath)
+  const DEFAULT_SCRIPT_URL = "";              // Apna deployed Apps Script /exec URL yahan dalein
+  const LICENSE_SECRET = "SALONPRO#2026";     // keygen.html mein EXACT yahi hona chahiye
+  const DEVELOPER_WHATSAPP = "91XXXXXXXXXX";  // Apna 12-digit WhatsApp number (91 ke saath)
 
   const STORAGE_KEY = "salon_manager_pro_v1";
   const LICENSE_STORAGE_KEY = "salon_pro_license_key";
-  const MY_TICKET_KEY = "salon_customer_active_ticket";
+  const MY_TICKET_KEY = "salon_customer_active_ticket_v2";
 
   let ownerAppStarted = false;
+  let activeView = "queue";
+  let lastLocalMutationAt = 0;
+  let isSyncInFlight = false;
+  let lastRenderedServicesHash = "";
+  let lastRenderedChairsHash = "";
+  let publicFormMounted = false;
+  let customerListCache = [];
 
   let state = {
     settings: {
@@ -629,7 +640,7 @@
       ],
       scriptUrl: DEFAULT_SCRIPT_URL
     },
-    tokenCounter: 5,
+    tokenCounter: 1,
     tokens: [],
     bills: []
   };
@@ -643,8 +654,8 @@
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split("T")[0];
   };
   const formatINDate = (iso) => {
-    if (!iso) return "-";
-    const [y, m, d] = iso.split("-");
+    if (!iso || !String(iso).includes("-")) return "-";
+    const [y, m, d] = String(iso).split("-");
     return `${d}-${m}-${y}`;
   };
   const formatINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
@@ -652,13 +663,54 @@
   const getBaseUrl = () => window.location.href.split("?")[0];
   const getScriptUrl = () => (state.settings.scriptUrl || DEFAULT_SCRIPT_URL || "").trim();
 
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function showToast(msg) {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.classList.add("show");
     setTimeout(() => t.classList.remove("show"), 2600);
   }
+
   function formatTokenNo(num) { return "S-" + String(num).padStart(2, "0"); }
+
+  function computeNextCounter() {
+    const t = todayISO();
+    let maxN = 0;
+    state.tokens.forEach(tk => {
+      if (tk.date === t) {
+        const m = String(tk.tokenNo || "").match(/\d+/);
+        if (m) maxN = Math.max(maxN, parseInt(m[0], 10));
+      }
+    });
+    return Math.max(maxN + 1, 1);
+  }
+
+  // ==================== ACTIVE TICKET PERSISTENCE (MOBILE SAFE) ====================
+  function saveMyTicket(ticketId) {
+    localStorage.setItem(MY_TICKET_KEY, JSON.stringify({ id: ticketId, date: todayISO() }));
+  }
+  function getMyTicketId() {
+    try {
+      const raw = localStorage.getItem(MY_TICKET_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && obj.date === todayISO() && obj.id) return obj.id;
+      localStorage.removeItem(MY_TICKET_KEY);
+    } catch (e) {}
+    return null;
+  }
+  function clearMyTicket() {
+    localStorage.removeItem(MY_TICKET_KEY);
+    publicFormMounted = false;
+  }
 
   // ==================== KEYGEN / LICENSE VERIFICATION ====================
   function computeLicenseSig(payload) {
@@ -684,19 +736,14 @@
       return { valid: false, reason: "Invalid expiry segment in License Key." };
     }
 
-    const expectedSig = computeLicenseSig(`${prefix}-${code}-${exp}`);
-    if (sig !== expectedSig) {
+    if (sig !== computeLicenseSig(`${prefix}-${code}-${exp}`)) {
       return { valid: false, reason: "Wrong License Key! Kripya sahi key enter karein." };
     }
 
     if (exp !== "LIFE") {
       const expISO = `${exp.slice(0, 4)}-${exp.slice(4, 6)}-${exp.slice(6, 8)}`;
       if (todayISO() > expISO) {
-        return {
-          valid: false,
-          expired: true,
-          reason: `License Key ${formatINDate(expISO)} ko expire ho chuki hai. Renewal key ke liye contact karein.`
-        };
+        return { valid: false, expired: true, reason: `License Key ${formatINDate(expISO)} ko expire ho chuki hai.` };
       }
       return { valid: true, key: cleaned, code, isLifetime: false, expISO };
     }
@@ -712,6 +759,7 @@
     if (!res.valid) {
       shell.style.display = "none";
       gate.classList.add("open");
+      document.getElementById("licenseCancelBtn").style.display = "none";
       if (savedKey) {
         document.getElementById("licenseErrMsg").textContent = res.reason;
         document.getElementById("licenseKeyInput").value = savedKey;
@@ -729,8 +777,7 @@
 
   function submitLicenseKey(e) {
     e.preventDefault();
-    const keyVal = document.getElementById("licenseKeyInput").value;
-    const res = verifyLicenseKey(keyVal);
+    const res = verifyLicenseKey(document.getElementById("licenseKeyInput").value);
     if (!res.valid) {
       document.getElementById("licenseErrMsg").textContent = res.reason;
       return;
@@ -743,9 +790,17 @@
   }
 
   function openChangeKey() {
-    document.getElementById("licenseKeyInput").value = localStorage.getItem(LICENSE_STORAGE_KEY) || "";
+    const saved = localStorage.getItem(LICENSE_STORAGE_KEY) || "";
+    document.getElementById("licenseKeyInput").value = saved;
     document.getElementById("licenseErrMsg").textContent = "";
+    document.getElementById("licenseCancelBtn").style.display = verifyLicenseKey(saved).valid ? "inline-flex" : "none";
     document.getElementById("licenseGate").classList.add("open");
+  }
+
+  function closeLicenseGateIfValid() {
+    if (verifyLicenseKey(localStorage.getItem(LICENSE_STORAGE_KEY)).valid) {
+      document.getElementById("licenseGate").classList.remove("open");
+    }
   }
 
   function contactDeveloperForKey() {
@@ -759,9 +814,18 @@
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed, settings: { ...state.settings, ...(parsed.settings || {}) } };
+        state = {
+          ...state,
+          ...parsed,
+          settings: {
+            ...state.settings,
+            ...(parsed.settings || {}),
+            scriptUrl: (parsed.settings && parsed.settings.scriptUrl) || DEFAULT_SCRIPT_URL
+          }
+        };
       } catch (e) { console.error(e); }
-    } else {
+    } else if (!DEFAULT_SCRIPT_URL) {
+      // Sirf tabhi demo data seed karein jab cloud URL blank ho (offline demo mode)
       seedDemoData();
     }
   }
@@ -785,17 +849,23 @@
   function loadDemoData() {
     if (!confirm("Demo data reset karein?")) return;
     seedDemoData();
-    renderAll();
+    renderAll(true);
     showToast("Demo data loaded!");
   }
 
-  // ==================== CLOUD SYNC ====================
+  // ==================== CLOUD SYNC (RACE-CONDITION SAFE) ====================
   async function pushToCloud(action, payload) {
+    lastLocalMutationAt = Date.now();
     const url = getScriptUrl();
     if (!url) return;
     try {
-      await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload }) });
-    } catch (e) { console.warn(e); }
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, payload })
+      });
+    } catch (e) { console.warn("Cloud push error:", e); }
   }
 
   async function syncWithCloud(manual = false) {
@@ -810,16 +880,28 @@
       return;
     }
 
+    // Agar abhi local write hua hai toh 5s tak background poll skip karein (stale overwrite prevent)
+    if (!manual && (isSyncInFlight || (Date.now() - lastLocalMutationAt < 5000))) {
+      return;
+    }
+
+    isSyncInFlight = true;
+    const syncStartedAt = Date.now();
+
     try {
-      const res = await fetch(url + "?action=get_all");
+      const res = await fetch(url + "?action=get_all&_t=" + syncStartedAt);
       const data = await res.json();
+
+      // Agar fetch ke dauran user ne naya write kar diya toh is purane response ko discard karein
+      if (!manual && lastLocalMutationAt > syncStartedAt) return;
+
       if (data && data.status === "ok") {
         if (Array.isArray(data.tokens)) state.tokens = data.tokens;
         if (Array.isArray(data.bills)) state.bills = data.bills;
-        if (data.tokenCounter) state.tokenCounter = Number(data.tokenCounter);
+        state.tokenCounter = data.tokenCounter ? Number(data.tokenCounter) : computeNextCounter();
         if (data.settings) state.settings = { ...state.settings, ...data.settings, scriptUrl: url };
         saveStateLocal();
-        refreshCurrentMode();
+        refreshCurrentMode(false);
         if (dot) dot.classList.remove("offline");
         if (txt) txt.textContent = "Cloud Live Sync ✓";
         if (manual) showToast("Google Sheets synced!");
@@ -827,12 +909,17 @@
     } catch (err) {
       if (dot) dot.classList.add("offline");
       if (txt) txt.textContent = "Sync Offline";
-      if (manual) showToast("Cloud sync error.");
+      if (manual) showToast("Cloud sync error. URL check karein.");
+    } finally {
+      isSyncInFlight = false;
     }
   }
 
   window.addEventListener("storage", (e) => {
-    if (e.key === STORAGE_KEY) { loadState(); refreshCurrentMode(); }
+    if (e.key === STORAGE_KEY) {
+      loadState();
+      refreshCurrentMode(false);
+    }
   });
 
   // ==================== NAVIGATION ====================
@@ -845,6 +932,7 @@
   };
 
   function switchView(id) {
+    activeView = id;
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById("view-" + id).classList.add("active");
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === id));
@@ -860,13 +948,14 @@
   }
 
   // ==================== RENDER OWNER APP ====================
-  function renderAll() {
+  function renderAll(includeSettings = false) {
     document.getElementById("sidebarSalonName").textContent = state.settings.salonName;
     document.title = state.settings.salonName + " — Live Token Manager";
     renderQueueView();
     renderBills();
     renderCustomers();
-    renderSettings();
+    // Settings tab par typing ke dauran inputs overwrite hone se bachayein
+    if (includeSettings) renderSettings();
   }
 
   function renderQueueView() {
@@ -886,10 +975,10 @@
       ? `<div style="color:#9ca3af; font-size:14px; padding:6px 0;">Abhi koi chair active nahi hai — Waiting queue se next token call karein.</div>`
       : serving.map(s => `
         <div class="serving-chip pulse-card">
-          <div class="serving-token-big blink-number">${s.tokenNo}</div>
+          <div class="serving-token-big blink-number">${escHtml(s.tokenNo)}</div>
           <div>
-            <div style="font-weight:700; font-size:14px;">${s.name}</div>
-            <div style="font-size:12px; color:#fda4af;">${s.assignedChair}</div>
+            <div style="font-weight:700; font-size:14px;">${escHtml(s.name)}</div>
+            <div style="font-size:12px; color:#fda4af;">${escHtml(s.assignedChair)}</div>
           </div>
         </div>
       `).join("");
@@ -906,28 +995,45 @@
     document.getElementById("kpiWaiting").textContent = waiting.length;
     document.getElementById("kpiEstWait").textContent = `Est. wait: ~${estWait} mins`;
     document.getElementById("kpiServing").textContent = `${serving.length} / ${chairsCount}`;
-    document.getElementById("kpiChairsFree").textContent = `${Math.max(0, chairsCount - serving.length)} chair(s) free`;
+    const busyUniqueChairs = new Set(serving.map(s => s.assignedChair)).size;
+    document.getElementById("kpiChairsFree").textContent = `${Math.max(0, chairsCount - busyUniqueChairs)} chair(s) free`;
     document.getElementById("kpiDone").textContent = done.length;
     document.getElementById("kpiSales").textContent = formatINR(todayTotalSales);
     document.getElementById("kpiSalesSplit").textContent = `UPI ${formatINR(upiSales)} • Cash ${formatINR(todayTotalSales - upiSales)}`;
 
-    document.getElementById("chairsContainer").innerHTML = state.settings.chairs.map(chName => {
-      const occ = serving.find(s => s.assignedChair === chName);
-      if (!occ) {
-        return `<div class="chair-card"><div class="chair-head"><strong style="font-size:14.5px;">${chName}</strong><span class="badge badge-green">Available</span></div><div style="font-size:12.5px; color:var(--muted);">Chair khali hai. Queue se next token assign karein.</div></div>`;
+    // Active Chairs (handles override / multiple customers on same chair cleanly)
+    let chairsHtml = state.settings.chairs.map(chName => {
+      const occs = serving.filter(s => s.assignedChair === chName);
+      if (!occs.length) {
+        return `<div class="chair-card"><div class="chair-head"><strong style="font-size:14.5px;">${escHtml(chName)}</strong><span class="badge badge-green">Available</span></div><div style="font-size:12.5px; color:var(--muted);">Chair khali hai. Queue se next token assign karein.</div></div>`;
       }
-      return `
+      return occs.map(occ => `
         <div class="chair-card busy pulse-card">
-          <div class="chair-head"><strong style="font-size:14.5px;">${chName}</strong><span class="chair-token blink-number">${occ.tokenNo}</span></div>
-          <div style="font-weight:700; font-size:15px;">${occ.name} <span style="font-weight:500; font-size:12.5px; color:var(--muted);">(${occ.phone})</span></div>
-          <div class="service-tags" style="margin:8px 0 12px;">${occ.services.map(sv => `<span class="service-tag">${sv}</span>`).join("")}</div>
+          <div class="chair-head"><strong style="font-size:14.5px;">${escHtml(chName)}</strong><span class="chair-token blink-number">${escHtml(occ.tokenNo)}</span></div>
+          <div style="font-weight:700; font-size:15px;">${escHtml(occ.name)} <span style="font-weight:500; font-size:12.5px; color:var(--muted);">(${escHtml(occ.phone)})</span></div>
+          <div class="service-tags" style="margin:8px 0 12px;">${(occ.services || []).map(sv => `<span class="service-tag">${escHtml(sv)}</span>`).join("")}</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-success btn-sm" onclick="openBillModal('${occ.id}')">✅ Complete & Bill (${formatINR(occ.estAmount)})</button>
-            <button class="btn btn-outline btn-sm" onclick="sendTurnWhatsApp('${occ.id}')">📲 Call on WA</button>
+            <button class="btn btn-success btn-sm" onclick="openBillModal('${escHtml(occ.id)}')">✅ Complete & Bill (${formatINR(occ.estAmount)})</button>
+            <button class="btn btn-outline btn-sm" onclick="sendTurnWhatsApp('${escHtml(occ.id)}')">📲 Call on WA</button>
           </div>
         </div>
-      `;
+      `).join("");
     }).join("");
+
+    // Agar kisi serving token ki chair settings se rename ho gayi ho toh use bhi show karein
+    const orphanServing = serving.filter(s => !state.settings.chairs.includes(s.assignedChair));
+    if (orphanServing.length) {
+      chairsHtml += orphanServing.map(occ => `
+        <div class="chair-card busy pulse-card">
+          <div class="chair-head"><strong style="font-size:14.5px;">${escHtml(occ.assignedChair || "Other Chair")}</strong><span class="chair-token blink-number">${escHtml(occ.tokenNo)}</span></div>
+          <div style="font-weight:700; font-size:15px;">${escHtml(occ.name)}</div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn btn-success btn-sm" onclick="openBillModal('${escHtml(occ.id)}')">✅ Complete & Bill (${formatINR(occ.estAmount)})</button>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("chairsContainer").innerHTML = chairsHtml;
 
     const waitEl = document.getElementById("waitingQueueContainer");
     waitEl.innerHTML = !waiting.length
@@ -936,22 +1042,22 @@
         <div class="token-row ${w.isNew ? 'fresh' : ''}">
           <div class="token-row-top">
             <div style="display:flex; align-items:center; gap:12px;">
-              <div class="token-num-pill ${w.isNew ? 'blink-number' : ''}">${w.tokenNo}</div>
+              <div class="token-num-pill ${w.isNew ? 'blink-number' : ''}">${escHtml(w.tokenNo)}</div>
               <div>
-                <div style="font-weight:800; font-size:15px;">${w.name} ${w.source === 'QR' ? '<span class="blink-badge" style="margin-left:6px;">NEW QR</span>' : '<span class="badge badge-gray" style="margin-left:6px;">Walk-in</span>'}</div>
-                <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${w.phone} • ${w.time} • Pref: <strong>${w.prefChair || 'Any'}</strong></div>
+                <div style="font-weight:800; font-size:15px;">${escHtml(w.name)} ${w.source === 'QR' ? '<span class="blink-badge" style="margin-left:6px;">NEW QR</span>' : '<span class="badge badge-gray" style="margin-left:6px;">Walk-in</span>'}</div>
+                <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${escHtml(w.phone)} • ${escHtml(w.time)} • Pref: <strong>${escHtml(w.prefChair || 'Any')}</strong></div>
               </div>
             </div>
             <div style="text-align:right;">
               <div style="font-weight:800; color:var(--accent); font-size:15px;">${formatINR(w.estAmount)}</div>
-              <div style="font-size:11.5px; color:var(--muted);">~${w.estMins} mins</div>
+              <div style="font-size:11.5px; color:var(--muted);">~${Number(w.estMins || 0)} mins</div>
             </div>
           </div>
-          <div class="service-tags">${w.services.map(sv => `<span class="service-tag">✂️ ${sv}</span>`).join("")}</div>
+          <div class="service-tags">${(w.services || []).map(sv => `<span class="service-tag">✂️ ${escHtml(sv)}</span>`).join("")}</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="openAssignChairModal('${w.id}')">▶ Call / Assign Chair</button>
-            <button class="btn btn-success btn-sm" onclick="sendTurnWhatsApp('${w.id}')">📲 WhatsApp Alert</button>
-            <button class="btn btn-danger btn-sm" onclick="cancelToken('${w.id}')">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="openAssignChairModal('${escHtml(w.id)}')">▶ Call / Assign Chair</button>
+            <button class="btn btn-success btn-sm" onclick="sendTurnWhatsApp('${escHtml(w.id)}')">📲 WhatsApp Alert</button>
+            <button class="btn btn-danger btn-sm" onclick="cancelToken('${escHtml(w.id)}')">Cancel</button>
           </div>
         </div>
       `).join("");
@@ -963,22 +1069,23 @@
     const busyChairs = state.tokens.filter(x => x.date === todayISO() && x.status === "Serving").map(x => x.assignedChair);
     document.getElementById("assignModalTitle").textContent = `Assign Chair — ${tk.tokenNo} (${tk.name})`;
     document.getElementById("assignModalBody").innerHTML = `
-      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Services: <strong>${tk.services.join(", ")}</strong></p>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Services: <strong>${escHtml((tk.services || []).join(", "))}</strong></p>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        ${state.settings.chairs.map(ch => {
+        ${state.settings.chairs.map((ch, idx) => {
           const isBusy = busyChairs.includes(ch);
-          return `<button class="btn ${isBusy ? 'btn-outline' : 'btn-primary'}" style="justify-content:space-between;" onclick="confirmAssignChair('${tk.id}', '${ch.replace(/'/g, "\\'")}')"><span>💺 ${ch}</span><span style="font-size:11.5px;">${isBusy ? '(Busy - Override)' : 'Free — Start Now'}</span></button>`;
+          return `<button class="btn ${isBusy ? 'btn-outline' : 'btn-primary'}" style="justify-content:space-between;" onclick="confirmAssignChair('${escHtml(tk.id)}', ${idx})"><span>💺 ${escHtml(ch)}</span><span style="font-size:11.5px;">${isBusy ? '(Busy - Override)' : 'Free — Start Now'}</span></button>`;
         }).join("")}
       </div>
     `;
     openModal("assignModal");
   }
 
-  function confirmAssignChair(tokenId, chairName) {
+  function confirmAssignChair(tokenId, chairIndex) {
     const tk = state.tokens.find(x => x.id === tokenId);
-    if (!tk) return;
+    const chairName = state.settings.chairs[chairIndex];
+    if (!tk || !chairName) return;
     tk.status = "Serving"; tk.assignedChair = chairName; tk.isNew = false;
-    saveStateLocal(); pushToCloud("upsert_token", tk); closeModal("assignModal"); renderAll();
+    saveStateLocal(); pushToCloud("upsert_token", tk); closeModal("assignModal"); renderAll(false);
     showToast(`${tk.tokenNo} now live on ${chairName}!`);
   }
 
@@ -987,7 +1094,7 @@
     const tk = state.tokens.find(x => x.id === tokenId);
     if (!tk) return;
     tk.status = "Cancelled"; tk.isNew = false;
-    saveStateLocal(); pushToCloud("upsert_token", tk); renderAll();
+    saveStateLocal(); pushToCloud("upsert_token", tk); renderAll(false);
     showToast("Token cancelled.");
   }
 
@@ -997,16 +1104,16 @@
     document.getElementById("billModalTitle").textContent = `Bill — ${tk.tokenNo} (${tk.name})`;
     document.getElementById("billModalBody").innerHTML = `
       <div style="padding:12px; border-radius:12px; background:#f9fafb; margin-bottom:14px; font-size:13px;">
-        <div><strong>Services:</strong> ${tk.services.join(", ")}</div>
-        <div style="margin-top:4px; color:var(--muted);">Chair: ${tk.assignedChair} • Mobile: ${tk.phone}</div>
+        <div><strong>Services:</strong> ${escHtml((tk.services || []).join(", "))}</div>
+        <div style="margin-top:4px; color:var(--muted);">Chair: ${escHtml(tk.assignedChair)} • Mobile: ${escHtml(tk.phone)}</div>
       </div>
       <div class="form-grid" style="margin-bottom:14px;">
-        <div class="form-group"><label>Service Total (₹)</label><input id="billAmt" type="number" class="input" value="${tk.estAmount}" oninput="recalcBillFinal()" /></div>
-        <div class="form-group"><label>Discount (₹)</label><input id="billDisc" type="number" class="input" value="0" min="0" oninput="recalcBillFinal()" /></div>
+        <div class="form-group"><label>Service Total (₹)</label><input id="billAmt" type="number" min="0" class="input" value="${Number(tk.estAmount || 0)}" oninput="recalcBillFinal()" /></div>
+        <div class="form-group"><label>Discount (₹)</label><input id="billDisc" type="number" min="0" class="input" value="0" oninput="recalcBillFinal()" /></div>
         <div class="form-group"><label>Payment Mode</label><select id="billMode" class="select"><option value="UPI">UPI / QR</option><option value="Cash">Cash</option><option value="Card">Card</option></select></div>
-        <div class="form-group"><label>Final Payable (₹)</label><input id="billFinal" type="number" class="input" value="${tk.estAmount}" readonly style="background:#f3f4f6; font-weight:800; color:#059669;" /></div>
+        <div class="form-group"><label>Final Payable (₹)</label><input id="billFinal" type="number" class="input" value="${Number(tk.estAmount || 0)}" readonly style="background:#f3f4f6; font-weight:800; color:#059669;" /></div>
       </div>
-      <button class="btn btn-success" style="width:100%;" onclick="confirmCompleteBill('${tk.id}')">✅ Mark Paid & Free Chair</button>
+      <button class="btn btn-success" style="width:100%;" onclick="confirmCompleteBill('${escHtml(tk.id)}')">✅ Mark Paid & Free Chair</button>
     `;
     openModal("billModal");
   }
@@ -1024,18 +1131,37 @@
     const mode = document.getElementById("billMode").value;
 
     tk.status = "Completed";
-    const bill = { id: "BL" + Date.now(), date: todayISO(), time: nowTimeStr(), tokenNo: tk.tokenNo, name: tk.name, phone: tk.phone, services: tk.services, amount, discount, finalAmount, mode, chair: tk.assignedChair };
+    const bill = {
+      id: "BL" + Date.now(), date: todayISO(), time: nowTimeStr(),
+      tokenNo: tk.tokenNo, name: tk.name, phone: tk.phone,
+      services: tk.services, amount, discount, finalAmount, mode, chair: tk.assignedChair
+    };
     state.bills.unshift(bill);
-    saveStateLocal(); pushToCloud("upsert_token", tk); pushToCloud("add_bill", bill);
-    closeModal("billModal"); renderAll();
+    saveStateLocal();
+    pushToCloud("upsert_token", tk);
+    pushToCloud("add_bill", bill);
+    closeModal("billModal");
+    renderAll(false);
     showToast(`Bill ${formatINR(finalAmount)} saved!`);
   }
 
   function resetDailyTokens() {
-    if (!confirm("Naye din ke liye Token counter S-01 se reset karein?")) return;
-    state.tokenCounter = 1;
-    state.tokens = state.tokens.filter(x => x.date !== todayISO());
-    saveStateLocal(); renderAll(); showToast("Token counter reset to S-01!");
+    if (!confirm("Aaj ki sabhi Waiting/Serving tokens clear karni hain? (Purane bills safe rahenge.)")) return;
+    const t = todayISO();
+    state.tokens.forEach(tk => {
+      if (tk.date === t && (tk.status === "Waiting" || tk.status === "Serving")) {
+        tk.status = "Cancelled";
+        tk.isNew = false;
+        pushToCloud("upsert_token", tk);
+      }
+    });
+    if (!getScriptUrl()) {
+      state.tokens = state.tokens.filter(x => x.date !== t);
+      state.tokenCounter = 1;
+    }
+    saveStateLocal();
+    renderAll(false);
+    showToast("Aaj ki active queue clear ho gayi!");
   }
 
   // ==================== WALK-IN & SERVICE PICKER ====================
@@ -1043,16 +1169,21 @@
     walkInSelectedIds.clear();
     document.getElementById("wkName").value = "";
     document.getElementById("wkPhone").value = "";
-    document.getElementById("wkPrefChair").innerHTML = `<option value="Any">Any Available Stylist</option>` + state.settings.chairs.map(c => `<option value="${c}">${c}</option>`).join("");
+    document.getElementById("wkSubmitBtn").disabled = false;
+    document.getElementById("wkPrefChair").innerHTML =
+      `<option value="Any">Any Available Stylist</option>` +
+      state.settings.chairs.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
     renderServicePicker("wkServicesGrid", walkInSelectedIds, updateWalkInSummary);
     updateWalkInSummary();
     openModal("walkInModal");
   }
 
   function renderServicePicker(containerId, selectedSet, onChangeFn) {
-    document.getElementById(containerId).innerHTML = state.settings.services.map(s => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = state.settings.services.map(s => {
       const sel = selectedSet.has(s.id) ? "selected" : "";
-      return `<button type="button" class="srv-option ${sel}" onclick="toggleServicePick('${s.id}', '${containerId}')"><div class="srv-name">${sel ? '✓ ' : ''}${s.name}</div><div class="srv-meta"><strong>${formatINR(s.price)}</strong><span>${s.mins} mins</span></div></button>`;
+      return `<button type="button" class="srv-option ${sel}" onclick="toggleServicePick('${escHtml(s.id)}', '${containerId}')"><div class="srv-name">${sel ? '✓ ' : ''}${escHtml(s.name)}</div><div class="srv-meta"><strong>${formatINR(s.price)}</strong><span>${Number(s.mins || 0)} mins</span></div></button>`;
     }).join("");
     window["_cb_" + containerId] = { selectedSet, onChangeFn };
   }
@@ -1068,31 +1199,60 @@
 
   function getPickedSummary(selectedSet) {
     const picked = state.settings.services.filter(s => selectedSet.has(s.id));
-    return { names: picked.map(s => s.name), amount: picked.reduce((sum, s) => sum + Number(s.price), 0), mins: picked.reduce((sum, s) => sum + Number(s.mins), 0) };
+    return {
+      names: picked.map(s => s.name),
+      amount: picked.reduce((sum, s) => sum + Number(s.price || 0), 0),
+      mins: picked.reduce((sum, s) => sum + Number(s.mins || 0), 0)
+    };
   }
 
   function updateWalkInSummary() {
     const sum = getPickedSummary(walkInSelectedIds);
-    document.getElementById("wkSummaryTotal").textContent = `${formatINR(sum.amount)} • ${sum.mins} mins`;
+    const el = document.getElementById("wkSummaryTotal");
+    if (el) el.textContent = `${formatINR(sum.amount)} • ${sum.mins} mins`;
   }
 
   function createTokenRecord({ name, phone, prefChair, selectedSet, source }) {
     const sum = getPickedSummary(selectedSet);
+    const nextNum = Math.max(Number(state.tokenCounter || 1), computeNextCounter());
+    state.tokenCounter = nextNum + 1;
     const rec = {
-      id: "TK" + Date.now(), tokenNo: formatTokenNo(state.tokenCounter++), date: todayISO(), time: nowTimeStr(),
-      name: name.trim(), phone: phone.trim(), services: sum.names, estAmount: sum.amount, estMins: sum.mins,
-      prefChair: prefChair || "Any", assignedChair: "", status: "Waiting", source, isNew: source === "QR"
+      id: "TK" + Date.now() + Math.floor(Math.random() * 100),
+      tokenNo: formatTokenNo(nextNum),
+      date: todayISO(),
+      time: nowTimeStr(),
+      name: name.trim(),
+      phone: phone.replace(/\D/g, "").slice(-10),
+      services: sum.names,
+      estAmount: sum.amount,
+      estMins: sum.mins,
+      prefChair: prefChair || "Any",
+      assignedChair: "",
+      status: "Waiting",
+      source,
+      isNew: source === "QR"
     };
     state.tokens.push(rec);
-    saveStateLocal(); pushToCloud("upsert_token", rec);
+    saveStateLocal();
+    pushToCloud("upsert_token", rec);
     return rec;
   }
 
   function submitWalkInToken(e) {
     e.preventDefault();
     if (!walkInSelectedIds.size) { alert("Kam se kam 1 service select karein."); return; }
-    const rec = createTokenRecord({ name: document.getElementById("wkName").value, phone: document.getElementById("wkPhone").value, prefChair: document.getElementById("wkPrefChair").value, selectedSet: walkInSelectedIds, source: "Walk-in" });
-    closeModal("walkInModal"); renderAll(); showToast(`Token ${rec.tokenNo} generated!`);
+    const btn = document.getElementById("wkSubmitBtn");
+    btn.disabled = true;
+    const rec = createTokenRecord({
+      name: document.getElementById("wkName").value,
+      phone: document.getElementById("wkPhone").value,
+      prefChair: document.getElementById("wkPrefChair").value,
+      selectedSet: walkInSelectedIds,
+      source: "Walk-in"
+    });
+    closeModal("walkInModal");
+    renderAll(false);
+    showToast(`Token ${rec.tokenNo} generated!`);
   }
 
   // ==================== BILLS, CUSTOMERS & WHATSAPP ====================
@@ -1102,7 +1262,14 @@
     document.getElementById("totalRevenueBadge").textContent = `Total Sales: ${formatINR(total)}`;
     tbody.innerHTML = !state.bills.length
       ? `<tr><td colspan="5" style="text-align:center; padding:26px; color:var(--muted);">Abhi koi completed bill nahi hai.</td></tr>`
-      : state.bills.map(b => `<tr><td><strong>${b.tokenNo}</strong><div style="font-size:12px; color:var(--muted);">${formatINDate(b.date)} • ${b.time}</div></td><td><strong>${b.name}</strong><div style="font-size:12px; color:var(--muted);">${b.phone}</div></td><td>${(b.services || []).join(", ")}</td><td><strong>${formatINR(b.finalAmount)}</strong><div><span class="badge badge-gray">${b.mode}</span></div></td><td><button class="btn btn-success btn-sm" onclick="sendBillWhatsApp('${b.id}')">📲 WA Receipt</button></td></tr>`).join("");
+      : state.bills.map(b => `
+        <tr>
+          <td><strong>${escHtml(b.tokenNo)}</strong><div style="font-size:12px; color:var(--muted);">${formatINDate(b.date)} • ${escHtml(b.time)}</div></td>
+          <td><strong>${escHtml(b.name)}</strong><div style="font-size:12px; color:var(--muted);">${escHtml(b.phone)}</div></td>
+          <td>${escHtml((b.services || []).join(", "))}</td>
+          <td><strong>${formatINR(b.finalAmount)}</strong><div><span class="badge badge-gray">${escHtml(b.mode)}</span></div></td>
+          <td><button class="btn btn-success btn-sm" onclick="sendBillWhatsApp('${escHtml(b.id)}')">📲 WA Receipt</button></td>
+        </tr>`).join("");
   }
 
   function renderCustomers() {
@@ -1111,33 +1278,45 @@
     state.bills.forEach(b => {
       if (!b.phone) return;
       if (!map[b.phone]) map[b.phone] = { name: b.name, phone: b.phone, visits: 0, spent: 0, lastDate: b.date };
-      map[b.phone].visits += 1; map[b.phone].spent += Number(b.finalAmount || 0);
+      map[b.phone].visits += 1;
+      map[b.phone].spent += Number(b.finalAmount || 0);
       if (b.date > map[b.phone].lastDate) map[b.phone].lastDate = b.date;
     });
     let list = Object.values(map).sort((a, b) => b.visits - a.visits);
     if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+    customerListCache = list;
+
     const tbody = document.getElementById("customersTableBody");
     tbody.innerHTML = !list.length
       ? `<tr><td colspan="5" style="text-align:center; padding:26px; color:var(--muted);">Koi customer record nahi mila.</td></tr>`
-      : list.map(c => `<tr><td><strong>${c.name}</strong><div style="font-size:12px; color:var(--muted);">${c.phone}</div></td><td><span class="badge badge-rose">${c.visits} Visit(s)</span></td><td>${formatINDate(c.lastDate)}</td><td><strong>${formatINR(c.spent)}</strong></td><td><button class="btn btn-success btn-sm" onclick="sendOfferWhatsApp('${c.name.replace(/'/g, "\\'")}', '${c.phone}')">🎁 Send 10% Offer</button></td></tr>`).join("");
+      : list.map((c, idx) => `
+        <tr>
+          <td><strong>${escHtml(c.name)}</strong><div style="font-size:12px; color:var(--muted);">${escHtml(c.phone)}</div></td>
+          <td><span class="badge badge-rose">${c.visits} Visit(s)</span></td>
+          <td>${formatINDate(c.lastDate)}</td>
+          <td><strong>${formatINR(c.spent)}</strong></td>
+          <td><button class="btn btn-success btn-sm" onclick="sendOfferWhatsAppByIdx(${idx})">🎁 Send 10% Offer</button></td>
+        </tr>`).join("");
   }
 
   function sendTurnWhatsApp(tokenId) {
     const tk = state.tokens.find(x => x.id === tokenId);
     if (!tk) return;
-    const msg = `Namaste ${tk.name},\n*${state.settings.salonName}* mein aapka Token *${tk.tokenNo}* ab ready hai${tk.assignedChair ? ' (' + tk.assignedChair + ')' : ''}!\n\nServices: ${tk.services.join(", ")}\nKripya apni seat par aa jaiye.`;
+    const msg = `Namaste ${tk.name},\n*${state.settings.salonName}* mein aapka Token *${tk.tokenNo}* ab ready hai${tk.assignedChair ? ' (' + tk.assignedChair + ')' : ''}!\n\nServices: ${(tk.services || []).join(", ")}\nKripya apni seat par aa jaiye.`;
     window.open(`https://wa.me/91${tk.phone}?text=${encodeURIComponent(msg)}`, "_blank");
   }
   function sendBillWhatsApp(billId) {
     const b = state.bills.find(x => x.id === billId);
     if (!b) return;
     const upi = state.settings.upiId ? `\nUPI ID: ${state.settings.upiId}` : "";
-    const msg = `Thank you for visiting *${state.settings.salonName}*, ${b.name}!\n\n🧾 *Digital Receipt*\n• Token: ${b.tokenNo}\n• Services: ${b.services.join(", ")}\n• Paid: ${formatINR(b.finalAmount)} (${b.mode})${upi}`;
+    const msg = `Thank you for visiting *${state.settings.salonName}*, ${b.name}!\n\n🧾 *Digital Receipt*\n• Token: ${b.tokenNo}\n• Services: ${(b.services || []).join(", ")}\n• Paid: ${formatINR(b.finalAmount)} (${b.mode})${upi}`;
     window.open(`https://wa.me/91${b.phone}?text=${encodeURIComponent(msg)}`, "_blank");
   }
-  function sendOfferWhatsApp(name, phone) {
-    const msg = `Namaste ${name}!\n*${state.settings.salonName}* ki taraf se aapke liye special loyalty offer: Next visit par flat *10% OFF* paayein!`;
-    window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+  function sendOfferWhatsAppByIdx(idx) {
+    const c = customerListCache[idx];
+    if (!c) return;
+    const msg = `Namaste ${c.name}!\n*${state.settings.salonName}* ki taraf se aapke liye special loyalty offer: Next visit par flat *10% OFF* paayein!`;
+    window.open(`https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
   // ==================== QR & SETTINGS ====================
@@ -1150,6 +1329,21 @@
     document.getElementById("qrDisplayImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(dispUrl)}`;
     document.getElementById("qrTokenUrl").textContent = tokenUrl;
     document.getElementById("qrDisplayUrl").textContent = dispUrl;
+
+    const warnEl = document.getElementById("qrHostingWarn");
+    const warns = [];
+    if (window.location.protocol === "file:") {
+      warns.push("Yeh file abhi local computer (file://) par open hai—QR phone se scan karne ke liye isse GitHub Pages ya Netlify par host karein.");
+    }
+    if (!DEFAULT_SCRIPT_URL) {
+      warns.push("Customer ke phone par live sync ke liye code mein DEFAULT_SCRIPT_URL ke andar apna Apps Script /exec URL zaroor paste karein.");
+    }
+    if (warns.length) {
+      warnEl.style.display = "block";
+      warnEl.innerHTML = "⚠️ <strong>Live Setup Note:</strong> " + warns.join(" ");
+    } else {
+      warnEl.style.display = "none";
+    }
   }
 
   function renderSettings() {
@@ -1157,7 +1351,14 @@
     document.getElementById("setUpiId").value = state.settings.upiId || "";
     document.getElementById("setChairs").value = state.settings.chairs.join(", ");
     document.getElementById("setScriptUrl").value = state.settings.scriptUrl || "";
-    document.getElementById("servicesManageList").innerHTML = state.settings.services.map(s => `<div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border:1px solid var(--border); border-radius:11px; margin-bottom:8px; background:#fff;"><div><strong style="font-size:13.5px;">${s.name}</strong><div style="font-size:12px; color:var(--muted);">${formatINR(s.price)} • ${s.mins} mins</div></div><button class="btn btn-danger btn-sm" onclick="removeServiceItem('${s.id}')">Remove</button></div>`).join("");
+    document.getElementById("servicesManageList").innerHTML = state.settings.services.map(s => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border:1px solid var(--border); border-radius:11px; margin-bottom:8px; background:#fff;">
+        <div>
+          <strong style="font-size:13.5px;">${escHtml(s.name)}</strong>
+          <div style="font-size:12px; color:var(--muted);">${formatINR(s.price)} • ${Number(s.mins || 0)} mins</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeServiceItem('${escHtml(s.id)}')">Remove</button>
+      </div>`).join("");
   }
 
   function saveSettings(e) {
@@ -1167,7 +1368,10 @@
     state.settings.upiId = document.getElementById("setUpiId").value.trim();
     state.settings.chairs = chairsRaw.length ? chairsRaw : ["Chair 1"];
     state.settings.scriptUrl = document.getElementById("setScriptUrl").value.trim();
-    saveStateLocal(); pushToCloud("save_settings", state.settings); renderAll(); showToast("Settings saved!");
+    saveStateLocal();
+    pushToCloud("save_settings", state.settings);
+    renderAll(true);
+    showToast("Settings saved!");
   }
 
   function addServiceItem() {
@@ -1176,13 +1380,20 @@
     const mins = Number(document.getElementById("newSrvMins").value || 20);
     if (!name || price <= 0) { alert("Service naam aur price enter karein."); return; }
     state.settings.services.push({ id: "s" + Date.now(), name, price, mins });
-    document.getElementById("newSrvName").value = ""; document.getElementById("newSrvPrice").value = ""; document.getElementById("newSrvMins").value = "";
-    saveStateLocal(); pushToCloud("save_settings", state.settings); renderSettings(); showToast("Service added!");
+    document.getElementById("newSrvName").value = "";
+    document.getElementById("newSrvPrice").value = "";
+    document.getElementById("newSrvMins").value = "";
+    saveStateLocal();
+    pushToCloud("save_settings", state.settings);
+    renderSettings();
+    showToast("Service added!");
   }
 
   function removeServiceItem(id) {
     state.settings.services = state.settings.services.filter(s => s.id !== id);
-    saveStateLocal(); pushToCloud("save_settings", state.settings); renderSettings();
+    saveStateLocal();
+    pushToCloud("save_settings", state.settings);
+    renderSettings();
   }
 
   // ==================== PUBLIC MODES (?token=1 & ?display=1) ====================
@@ -1193,71 +1404,179 @@
     return "owner";
   }
 
-  function renderPublicTokenScreen() {
+  function updatePublicLiveHeaderOnly() {
+    const salonTitle = document.getElementById("pubSalonBadge");
+    if (salonTitle) salonTitle.textContent = "✂️ " + state.settings.salonName;
+
+    const servingNow = state.tokens.filter(t => t.date === todayISO() && t.status === "Serving");
+    const stripWrap = document.getElementById("pubNowServingWrap");
+    if (stripWrap) {
+      if (servingNow.length) {
+        stripWrap.style.display = "flex";
+        stripWrap.innerHTML = `
+          <span style="font-size:12px; color:#fda4af; font-weight:700;">NOW SERVING</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${servingNow.map(s => `<strong class="blink-number" style="color:#fb7185; font-size:17px;">${escHtml(s.tokenNo)}</strong>`).join("")}
+          </div>`;
+      } else {
+        stripWrap.style.display = "none";
+      }
+    }
+
+    // Agar cloud se services ya chairs update aayi ho toh form bina reset kiye sirf options refresh karein
+    const srvHash = JSON.stringify(state.settings.services);
+    if (srvHash !== lastRenderedServicesHash) {
+      lastRenderedServicesHash = srvHash;
+      renderServicePicker("pubServicesGrid", pubSelectedIds, updatePubSummary);
+      updatePubSummary();
+    }
+
+    const chHash = JSON.stringify(state.settings.chairs);
+    const chSel = document.getElementById("pubChair");
+    if (chSel && chHash !== lastRenderedChairsHash) {
+      lastRenderedChairsHash = chHash;
+      const prevVal = chSel.value;
+      chSel.innerHTML = `<option value="Any">Koi bhi free stylist chalega</option>` +
+        state.settings.chairs.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("");
+      if (prevVal && state.settings.chairs.includes(prevVal)) chSel.value = prevVal;
+    }
+  }
+
+  function updatePubSummary() {
+    const sum = getPickedSummary(pubSelectedIds);
+    const el = document.getElementById("pubSummary");
+    if (el) el.textContent = `${formatINR(sum.amount)} • ${sum.mins} mins`;
+  }
+
+  function renderPublicTokenScreen(forceRebuild = false) {
     const root = document.getElementById("publicRoot");
-    const savedTicketId = sessionStorage.getItem(MY_TICKET_KEY);
-    const activeTicket = savedTicketId ? state.tokens.find(t => t.id === savedTicketId && t.date === todayISO() && t.status !== "Cancelled") : null;
+    const savedTicketId = getMyTicketId();
     const todayTokens = state.tokens.filter(t => t.date === todayISO());
+    const activeTicket = savedTicketId
+      ? todayTokens.find(t => t.id === savedTicketId && t.status !== "Cancelled")
+      : null;
     const servingNow = todayTokens.filter(t => t.status === "Serving");
 
+    // CASE 1: Customer already has an Active Live Token -> show live blinking ticket screen
     if (activeTicket) {
+      publicFormMounted = false;
       const ahead = todayTokens.filter(t => t.status === "Waiting").findIndex(w => w.id === activeTicket.id);
       const isServingMe = activeTicket.status === "Serving";
       const isDone = activeTicket.status === "Completed";
+
       root.innerHTML = `
         <div class="public-screen"><div class="card public-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;"><span class="badge badge-rose">✂️ ${state.settings.salonName}</span><span style="font-size:12px; color:#059669; font-weight:700;"><span class="live-dot"></span> LIVE</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge badge-rose">✂️ ${escHtml(state.settings.salonName)}</span>
+            <span style="font-size:12px; color:#059669; font-weight:700;"><span class="live-dot"></span> LIVE</span>
+          </div>
           <div class="ticket-box ${isServingMe ? 'pulse-card' : ''}">
-            <div style="font-size:12px; letter-spacing:0.1em; color:#fda4af; font-weight:700;">${isServingMe ? '⚡ AAPKA NUMBER AA GAYA HAI!' : isDone ? '✅ SERVICE COMPLETED' : 'AAPKA LIVE TOKEN NUMBER'}</div>
-            <div class="ticket-num blink-number">${activeTicket.tokenNo}</div>
-            <div style="font-size:15px; font-weight:700;">${activeTicket.name}</div>
-            ${isServingMe ? `<div style="margin-top:8px; background:#e11d48; display:inline-block; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700;">💺 Please go to ${activeTicket.assignedChair}</div>` : isDone ? `<div style="margin-top:8px; color:#a7f3d0; font-size:13px;">Thank you for visiting!</div>` : `<div style="margin-top:8px; color:#fde68a; font-size:13.5px; font-weight:600;">Aapse aage ${ahead < 0 ? 0 : ahead} log wait kar rahe hain</div>`}
+            <div style="font-size:12px; letter-spacing:0.1em; color:#fda4af; font-weight:700;">
+              ${isServingMe ? '⚡ AAPKA NUMBER AA GAYA HAI!' : isDone ? '✅ SERVICE COMPLETED' : 'AAPKA LIVE TOKEN NUMBER'}
+            </div>
+            <div class="ticket-num blink-number">${escHtml(activeTicket.tokenNo)}</div>
+            <div style="font-size:15px; font-weight:700;">${escHtml(activeTicket.name)}</div>
+            ${isServingMe
+              ? `<div style="margin-top:8px; background:#e11d48; display:inline-block; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700;">💺 Please go to ${escHtml(activeTicket.assignedChair)}</div>`
+              : isDone
+                ? `<div style="margin-top:8px; color:#a7f3d0; font-size:13px;">Thank you for visiting!</div>`
+                : `<div style="margin-top:8px; color:#fde68a; font-size:13.5px; font-weight:600;">Aapse aage ${ahead < 0 ? 0 : ahead} log wait kar rahe hain</div>`
+            }
           </div>
           <div style="background:#f9fafb; border-radius:14px; padding:14px; font-size:13px; margin-bottom:14px;">
             <div style="font-weight:700; margin-bottom:6px;">Selected Services:</div>
-            <div class="service-tags" style="margin-bottom:8px;">${activeTicket.services.map(s => `<span class="service-tag">${s}</span>`).join("")}</div>
-            <div style="display:flex; justify-content:space-between; border-top:1px solid #e5e7eb; padding-top:8px;"><span>Estimated Bill</span><strong style="color:var(--accent);">${formatINR(activeTicket.estAmount)} (~${activeTicket.estMins} mins)</strong></div>
+            <div class="service-tags" style="margin-bottom:8px;">${(activeTicket.services || []).map(s => `<span class="service-tag">${escHtml(s)}</span>`).join("")}</div>
+            <div style="display:flex; justify-content:space-between; border-top:1px solid #e5e7eb; padding-top:8px;">
+              <span>Estimated Bill</span>
+              <strong style="color:var(--accent);">${formatINR(activeTicket.estAmount)} (~${Number(activeTicket.estMins || 0)} mins)</strong>
+            </div>
           </div>
           <div style="background:#111827; color:#fff; border-radius:14px; padding:12px 14px; font-size:13px; margin-bottom:14px;">
             <div style="font-size:11px; color:#9ca3af; font-weight:700; margin-bottom:4px;">ABHI CHAL RAHE TOKENS (NOW SERVING):</div>
-            ${servingNow.length ? servingNow.map(s => `<span style="display:inline-block; margin-right:10px; font-weight:800; color:#fb7185;" class="blink-number">${s.tokenNo}</span>`).join("") : `<span style="color:#cbd5e1;">Counter ready ho raha hai...</span>`}
+            ${servingNow.length
+              ? servingNow.map(s => `<span style="display:inline-block; margin-right:10px; font-weight:800; color:#fb7185;" class="blink-number">${escHtml(s.tokenNo)}</span>`).join("")
+              : `<span style="color:#cbd5e1;">Counter ready ho raha hai...</span>`
+            }
           </div>
-          <button class="btn btn-outline" style="width:100%;" onclick="sessionStorage.removeItem('${MY_TICKET_KEY}'); renderPublicTokenScreen();">+ Book Another Token</button>
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="clearMyTicket(); renderPublicTokenScreen(true);">+ Book Another Token</button>
         </div></div>`;
       return;
     }
 
+    // CASE 2: Booking form already mounted -> DO NOT RESET INPUTS! Only patch live header/menu!
+    if (publicFormMounted && !forceRebuild && document.getElementById("pubTokenForm")) {
+      updatePublicLiveHeaderOnly();
+      return;
+    }
+
+    // Mount booking form ONCE
+    publicFormMounted = true;
+    lastRenderedServicesHash = JSON.stringify(state.settings.services);
+    lastRenderedChairsHash = JSON.stringify(state.settings.chairs);
+
     root.innerHTML = `
       <div class="public-screen"><div class="card public-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span class="badge badge-rose">✂️ ${state.settings.salonName}</span><span style="font-size:12px; font-weight:700; color:#059669;"><span class="live-dot"></span> Live Queue</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span id="pubSalonBadge" class="badge badge-rose">✂️ ${escHtml(state.settings.salonName)}</span>
+          <span style="font-size:12px; font-weight:700; color:#059669;"><span class="live-dot"></span> Live Queue</span>
+        </div>
         <h2 style="font-size:22px; font-weight:900; margin-bottom:4px;">Apna Live Token Book Karein</h2>
         <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Aapko kya karwana hai select karein — turant token number mil jayega.</p>
-        ${servingNow.length ? `<div style="background:#111827; color:#fff; padding:10px 14px; border-radius:12px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; color:#fda4af; font-weight:700;">NOW SERVING</span><div style="display:flex; gap:10px;">${servingNow.map(s => `<strong class="blink-number" style="color:#fb7185; font-size:17px;">${s.tokenNo}</strong>`).join("")}</div></div>` : ""}
-        <form onsubmit="submitPublicToken(event)">
+
+        <div id="pubNowServingWrap" style="background:#111827; color:#fff; padding:10px 14px; border-radius:12px; margin-bottom:16px; display:none; align-items:center; justify-content:space-between;"></div>
+
+        <form id="pubTokenForm" onsubmit="submitPublicToken(event)">
           <div class="form-grid" style="margin-bottom:12px;">
-            <div class="form-group"><label>Aapka Naam *</label><input id="pubName" class="input" required placeholder="Apna naam likhein" /></div>
-            <div class="form-group"><label>Mobile Number *</label><input id="pubPhone" class="input" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile" /></div>
-            <div class="form-group full"><label>Preferred Stylist / Chair</label><select id="pubChair" class="select"><option value="Any">Koi bhi free stylist chalega</option>${state.settings.chairs.map(c => `<option value="${c}">${c}</option>`).join("")}</select></div>
+            <div class="form-group">
+              <label>Aapka Naam *</label>
+              <input id="pubName" class="input" required autocomplete="name" placeholder="Apna naam likhein" />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number *</label>
+              <input id="pubPhone" class="input" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" placeholder="10-digit mobile" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
+            </div>
+            <div class="form-group full">
+              <label>Preferred Stylist / Chair</label>
+              <select id="pubChair" class="select">
+                <option value="Any">Koi bhi free stylist chalega</option>
+                ${state.settings.chairs.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join("")}
+              </select>
+            </div>
           </div>
           <label style="display:block; margin-bottom:8px;">Aapko Kya Karwana Hai? *</label>
           <div id="pubServicesGrid" class="srv-pick-grid" style="margin-bottom:14px;"></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; margin-bottom:16px;"><span style="font-size:13px; font-weight:600; color:#881337;">Selected Estimate</span><strong id="pubSummary" style="font-size:16px; color:#e11d48;">₹0 • 0 mins</strong></div>
-          <button type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">🎟️ Get My Live Token Number</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#fff1f2; border:1px solid #fecdd3; border-radius:12px; margin-bottom:16px;">
+            <span style="font-size:13px; font-weight:600; color:#881337;">Selected Estimate</span>
+            <strong id="pubSummary" style="font-size:16px; color:#e11d48;">₹0 • 0 mins</strong>
+          </div>
+          <button id="pubSubmitBtn" type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">🎟️ Get My Live Token Number</button>
         </form>
       </div></div>`;
-    renderServicePicker("pubServicesGrid", pubSelectedIds, () => {
-      const sum = getPickedSummary(pubSelectedIds);
-      document.getElementById("pubSummary").textContent = `${formatINR(sum.amount)} • ${sum.mins} mins`;
-    });
+
+    renderServicePicker("pubServicesGrid", pubSelectedIds, updatePubSummary);
+    updatePubSummary();
+    updatePublicLiveHeaderOnly();
   }
 
   function submitPublicToken(e) {
     e.preventDefault();
-    if (!pubSelectedIds.size) { alert("Kam se kam 1 service select karein!"); return; }
-    const rec = createTokenRecord({ name: document.getElementById("pubName").value, phone: document.getElementById("pubPhone").value, prefChair: document.getElementById("pubChair").value, selectedSet: pubSelectedIds, source: "QR" });
+    if (!pubSelectedIds.size) { alert("Kripya kam se kam 1 service select karein!"); return; }
+    const phone = document.getElementById("pubPhone").value.replace(/\D/g, "");
+    if (phone.length !== 10) { alert("Sahi 10-digit mobile number dalein."); return; }
+
+    const btn = document.getElementById("pubSubmitBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Generating Token..."; }
+
+    const rec = createTokenRecord({
+      name: document.getElementById("pubName").value,
+      phone,
+      prefChair: document.getElementById("pubChair").value,
+      selectedSet: pubSelectedIds,
+      source: "QR"
+    });
     pubSelectedIds.clear();
-    sessionStorage.setItem(MY_TICKET_KEY, rec.id);
-    renderPublicTokenScreen();
+    saveMyTicket(rec.id);
+    renderPublicTokenScreen(true);
   }
 
   function renderTVDisplayScreen() {
@@ -1269,36 +1588,36 @@
     root.innerHTML = `
       <div class="tv-screen">
         <div class="tv-header">
-          <div><div style="font-size:13px; color:#fda4af; font-weight:700; letter-spacing:0.12em;"><span class="live-dot"></span> LIVE SALON TOKEN DISPLAY</div><h1 style="font-size:34px; font-weight:900; margin-top:4px;">✂️ ${state.settings.salonName}</h1></div>
+          <div><div style="font-size:13px; color:#fda4af; font-weight:700; letter-spacing:0.12em;"><span class="live-dot"></span> LIVE SALON TOKEN DISPLAY</div><h1 style="font-size:34px; font-weight:900; margin-top:4px;">✂️ ${escHtml(state.settings.salonName)}</h1></div>
           <div style="text-align:right;"><div style="font-size:26px; font-weight:800;">${nowTimeStr()}</div><div style="font-size:13px; color:#9ca3af;">${formatINDate(todayISO())}</div></div>
         </div>
         <div class="tv-body">
           <div class="tv-serving-card">
             <div style="font-size:18px; font-weight:800; color:#fda4af;">⚡ NOW SERVING (ACTIVE CHAIRS)</div>
-            <div class="tv-chair-grid">${serving.length ? serving.map(s => `<div class="tv-chair-box pulse-card"><div style="font-size:15px; font-weight:700; color:#fde68a;">${s.assignedChair}</div><div class="tv-token-huge blink-number">${s.tokenNo}</div><div style="font-size:19px; font-weight:700;">${s.name}</div><div style="font-size:13px; color:#cbd5e1; margin-top:6px;">${s.services.join(" • ")}</div></div>`).join("") : `<div style="padding:40px; text-align:center; color:#9ca3af; font-size:18px;">Chairs ready hain — QR scan karke token book karein!</div>`}</div>
+            <div class="tv-chair-grid">${serving.length ? serving.map(s => `<div class="tv-chair-box pulse-card"><div style="font-size:15px; font-weight:700; color:#fde68a;">${escHtml(s.assignedChair)}</div><div class="tv-token-huge blink-number">${escHtml(s.tokenNo)}</div><div style="font-size:19px; font-weight:700;">${escHtml(s.name)}</div><div style="font-size:13px; color:#cbd5e1; margin-top:6px;">${escHtml((s.services || []).join(" • "))}</div></div>`).join("") : `<div style="padding:40px; text-align:center; color:#9ca3af; font-size:18px;">Chairs ready hain — QR scan karke token book karein!</div>`}</div>
           </div>
           <div class="tv-queue-panel">
-            <div><div style="font-size:17px; font-weight:800; color:#fbbf24; margin-bottom:14px;">⏳ NEXT IN QUEUE (${waiting.length})</div>${waiting.length ? waiting.slice(0, 6).map((w, i) => `<div class="tv-wait-item"><div style="display:flex; align-items:center; gap:14px;"><strong style="font-size:24px; color:${i === 0 ? '#fbbf24' : '#fff'};" class="${i === 0 ? 'blink-number' : ''}">${w.tokenNo}</strong><div><div style="font-weight:700; font-size:16px;">${w.name}</div><div style="font-size:12px; color:#cbd5e1;">${w.services.join(", ")}</div></div></div><span style="font-size:12px; color:#9ca3af;">~${w.estMins}m</span></div>`).join("") : `<div style="color:#9ca3af; padding:18px 0;">Abhi koi waiting nahi hai!</div>`}</div>
+            <div><div style="font-size:17px; font-weight:800; color:#fbbf24; margin-bottom:14px;">⏳ NEXT IN QUEUE (${waiting.length})</div>${waiting.length ? waiting.slice(0, 6).map((w, i) => `<div class="tv-wait-item"><div style="display:flex; align-items:center; gap:14px;"><strong style="font-size:24px; color:${i === 0 ? '#fbbf24' : '#fff'};" class="${i === 0 ? 'blink-number' : ''}">${escHtml(w.tokenNo)}</strong><div><div style="font-weight:700; font-size:16px;">${escHtml(w.name)}</div><div style="font-size:12px; color:#cbd5e1;">${escHtml((w.services || []).join(", "))}</div></div></div><span style="font-size:12px; color:#9ca3af;">~${Number(w.estMins || 0)}m</span></div>`).join("") : `<div style="color:#9ca3af; padding:18px 0;">Abhi koi waiting nahi hai!</div>`}</div>
             <div style="display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.08); padding:14px; border-radius:16px;"><img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(tokenUrl)}" style="width:92px; height:92px; border-radius:10px; border:4px solid #fff;" alt="Scan QR" /><div><div style="font-weight:800; font-size:16px; color:#fda4af;">Scan for Instant Token</div><div style="font-size:13px; color:#d1d5db; margin-top:4px;">Apne phone se scan karein aur live token number paayein.</div></div></div>
           </div>
         </div>
       </div>`;
   }
 
-  function refreshCurrentMode() {
+  function refreshCurrentMode(force = false) {
     const mode = getPublicMode();
-    if (mode === "token") renderPublicTokenScreen();
+    if (mode === "token") renderPublicTokenScreen(force);
     else if (mode === "display") renderTVDisplayScreen();
-    else if (ownerAppStarted) renderAll();
+    else if (ownerAppStarted) renderAll(force && activeView === "settings");
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
   function startOwnerApp() {
-    if (ownerAppStarted) { renderAll(); return; }
+    if (ownerAppStarted) { renderAll(true); return; }
     ownerAppStarted = true;
-    renderAll();
+    renderAll(true);
     if (getScriptUrl()) {
       syncWithCloud(false);
       setInterval(() => syncWithCloud(false), 4000);
@@ -1310,7 +1629,8 @@
   const mode = getPublicMode();
   if (mode === "token" || mode === "display") {
     document.getElementById("publicRoot").style.display = "block";
-    refreshCurrentMode();
+    refreshCurrentMode(true);
+    if (getScriptUrl()) syncWithCloud(false); // Open hote hi turant sync karein
     setInterval(() => {
       if (getScriptUrl()) syncWithCloud(false);
       else if (mode === "display") renderTVDisplayScreen();
